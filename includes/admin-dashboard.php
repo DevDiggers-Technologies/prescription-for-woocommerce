@@ -11,9 +11,11 @@ namespace DDWCMedicalPrescriptionAttachment\Includes;
 use DevDiggers\Framework\Includes\DDFW_Plugin_Dashboard;
 use DevDiggers\Framework\Includes\DDFW_Assets;
 use DevDiggers\Framework\Includes\DDFW_SVG;
+use DevDiggers\Framework\Includes\DDFW_Search;
 use DDWCMedicalPrescriptionAttachment\Templates\Admin;
 use DDWCMedicalPrescriptionAttachment\Helper\DDWCMPA_Security_Helper;
 use DDWCMedicalPrescriptionAttachment\Helper\DDWCMPA_Icon_Helper;
+use DDWCMedicalPrescriptionAttachment\Helper\DDWCMPA_Prescription_Helper;
 
 defined( 'ABSPATH' ) || exit();
 
@@ -104,6 +106,11 @@ if ( ! class_exists( 'DDWCMPA_Admin_Dashboard' ) ) {
 				'plugin_name'             => $plugin_name,
 				'upgrade_url'             => 'https://devdiggers.com/product/woocommerce-medical-prescription-attachment/',
 				'screen_options_callback' => [ $this, 'add_screen_options' ],
+				'search'                  => [
+					'placeholder' => esc_html__( 'Search prescriptions by order, customer or product, and settings', 'devdiggers-prescription-for-woocommerce' ),
+					'index'       => [ $this, 'ddwcmpa_search_index' ],
+					'callback'    => [ $this, 'ddwcmpa_search_find' ],
+				],
 				'menus'                   => [
 					'dashboard'     => [
 						'label'    => esc_html__( 'Dashboard', 'devdiggers-prescription-for-woocommerce' ),
@@ -165,6 +172,99 @@ if ( ! class_exists( 'DDWCMPA_Admin_Dashboard' ) ) {
 			];
 
 			$this->dashboard = new DDFW_Plugin_Dashboard( $args );
+		}
+
+		/**
+		 * What the header search matches in the browser: the prescription queues people ask for by name.
+		 * Menus, tabs and settings come from the framework.
+		 *
+		 * @return array Items for the framework search.
+		 */
+		public function ddwcmpa_search_index() {
+			$views = [
+				'pending'             => [ __( 'Prescriptions waiting for review', 'devdiggers-prescription-for-woocommerce' ), __( 'queue to review approve reject pending', 'devdiggers-prescription-for-woocommerce' ) ],
+				'attachments_pending' => [ __( 'Orders waiting for a prescription upload', 'devdiggers-prescription-for-woocommerce' ), __( 'missing attachment not uploaded awaiting file', 'devdiggers-prescription-for-woocommerce' ) ],
+				'info_required'       => [ __( 'Prescriptions needing more information', 'devdiggers-prescription-for-woocommerce' ), __( 'information requested asked customer more details', 'devdiggers-prescription-for-woocommerce' ) ],
+				'approved'            => [ __( 'Approved prescriptions', 'devdiggers-prescription-for-woocommerce' ), __( 'accepted verified valid', 'devdiggers-prescription-for-woocommerce' ) ],
+				'rejected'            => [ __( 'Rejected prescriptions', 'devdiggers-prescription-for-woocommerce' ), __( 'declined refused invalid', 'devdiggers-prescription-for-woocommerce' ) ],
+			];
+			$items = [];
+
+			foreach ( $views as $status => $view ) {
+				$items[] = [
+					'title'    => $view[0],
+					'url'      => add_query_arg(
+						[
+							'page'                => 'ddwcmpa-dashboard',
+							'menu'                => 'orders',
+							'prescription_status' => $status,
+						],
+						admin_url( 'admin.php' )
+					),
+					'group'    => __( 'Screens', 'devdiggers-prescription-for-woocommerce' ),
+					'meta'     => __( 'Orders', 'devdiggers-prescription-for-woocommerce' ),
+					'keywords' => $view[1],
+					'kind'     => 'screen',
+				];
+			}
+
+			return $items;
+		}
+
+		/**
+		 * Live header search results: orders with a prescription, by order number, customer name or email,
+		 * or a product on the order, as the Orders screen searches them.
+		 *
+		 * @param string $term What was typed.
+		 * @return array Groups for the framework search.
+		 */
+		public function ddwcmpa_search_find( $term ) {
+			if ( ! current_user_can( $this->dashboard->args['capability'] ) || ! current_user_can( 'edit_shop_orders' ) ) {
+				return [];
+			}
+
+			$term     = ltrim( $term, '#' );
+			$statuses = ( new DDWCMPA_Prescription_Helper( $this->ddwcmpa_configuration ) )->ddwcmpa_get_statuses();
+			$args     = [
+				'status'     => array_keys( wc_get_order_statuses() ),
+				'type'       => 'shop_order',
+				'limit'      => DDFW_Search::LIMIT,
+				'orderby'    => 'date',
+				'order'      => 'DESC',
+				'meta_query' => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Orders with a prescription, as on the Orders screen.
+					[
+						'key'     => '_ddwcmpa_status',
+						'compare' => 'EXISTS',
+					],
+				],
+			];
+
+			if ( \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled() ) {
+				// HPOS matches the order number, customer, email and items on 's'.
+				$args['s'] = $term;
+			} else {
+				$ids              = wc_order_search( $term );
+				$args['post__in'] = $ids ? array_map( 'absint', $ids ) : [ 0 ];
+			}
+
+			$items = [];
+
+			foreach ( wc_get_orders( $args ) as $order ) {
+				$status  = $order->get_meta( '_ddwcmpa_status', true );
+				$items[] = [
+					/* translators: 1: order number, 2: customer name. */
+					'title' => trim( sprintf( __( '#%1$s %2$s', 'devdiggers-prescription-for-woocommerce' ), $order->get_order_number(), $order->get_formatted_billing_full_name() ) ),
+					'url'   => $order->get_edit_order_url(),
+					'meta'  => implode( ' · ', array_filter( [ isset( $statuses[ $status ] ) ? $statuses[ $status ] : '', wc_get_order_status_name( $order->get_status() ), $order->get_date_created() ? $order->get_date_created()->date_i18n( wc_date_format() ) : '' ] ) ),
+				];
+			}
+
+			return [
+				[
+					'label' => __( 'Prescriptions', 'devdiggers-prescription-for-woocommerce' ),
+					'items' => $items,
+				],
+			];
 		}
 
 		/**
