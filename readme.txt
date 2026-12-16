@@ -289,7 +289,7 @@ Use the [WordPress.org support forum](https://wordpress.org/support/plugin/devdi
 
 == External services ==
 
-This plugin does not send prescriptions, customer data or order data to any outside service. The bundled DevDiggers framework, which draws the admin screens, connects to the services below. All of them run only inside the WordPress admin.
+This plugin does not send prescriptions, customer data or order data to any outside service. The bundled DevDiggers framework, which draws the admin screens, connects to the services below. They run only inside the WordPress admin.
 
 **1. DevDiggers extensions directory**
 
@@ -312,9 +312,9 @@ The services above are provided by DevDiggers. By using them you agree to the De
 **3. Gravatar (avatar images)**
 
 * What it is: Gravatar, the avatar service operated by Automattic.
-* What it is used for: WordPress core's `get_avatar_url()` shows the logged in administrator's avatar in the plugin dashboard header. This is standard WordPress behaviour.
-* When data is sent: Only when a logged in administrator opens the plugin dashboard and avatars are enabled under Settings > Discussion. Turning avatars off there stops the request.
-* What data is sent: A hash of the administrator's email address inside the image URL, plus the usual request data such as IP address and user agent.
+* What it is used for: WordPress core's `get_avatar_url()` shows each customer's avatar in the review queue on the plugin dashboard. This is standard WordPress behaviour.
+* When data is sent: Only when an administrator opens the plugin dashboard while prescriptions are waiting for review, and avatars are enabled under Settings > Discussion. Turning avatars off there stops the request.
+* What data is sent: A hash of each waiting customer's billing email address inside the image URL, plus the usual request data such as IP address and user agent.
 * Endpoint: https://secure.gravatar.com/avatar/
 * Terms of Service: https://automattic.com/terms/
 * Privacy Policy: https://automattic.com/privacy/
