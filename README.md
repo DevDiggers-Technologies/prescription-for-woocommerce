@@ -10,6 +10,8 @@ Require a prescription upload at WooCommerce checkout, hold the order until a ph
 
 The WordPress.org listing text lives in `readme.txt`.
 
+[Watch the plugin video on YouTube](https://www.youtube.com/watch?v=QzojT0fLJ7A)
+
 ## What it does
 
 Built for online pharmacies, chemists and medical stores. You choose which products need a prescription, customers upload it on the cart or checkout page, and the order waits in a holding status until a reviewer approves or rejects the prescription from the WooCommerce order screen. Files never go to an outside service.

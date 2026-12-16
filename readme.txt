@@ -23,6 +23,8 @@ Selling prescription medicine online comes down to three rules. The customer can
 
 Think of it as a prescription upload field and a pharmacy order approval step built into WooCommerce. A person on your team verifies every prescription. Prescriptions are never sent to an outside service. There is no AI scanning, no API key and no fee per prescription. Every file stays on your own server, in a private folder that only the customer and your reviewers can open.
 
+https://www.youtube.com/watch?v=QzojT0fLJ7A
+
 = Quick links =
 
 * [View Demo](https://demo.devdiggers.com/prescription-for-woocommerce/)
@@ -338,9 +340,10 @@ The build configuration is in `webpack.config.js` and `babel.config.js`. Two thi
 * Added: AI assistants (MCP). Ask Claude, ChatGPT, Cursor, VS Code or any MCP client about the prescription queue, prescriptions per order, orders waiting on verification, products that need a prescription and your workflow settings, plus a Triage pending prescriptions prompt.
 * Added: An optional AI tool to approve, reject or ask for more information on a prescription, the same way as the order screen. It stays off until you turn on Allow changes.
 * Added: DevDiggers Plugins > AI & MCP page. Connect Claude, ChatGPT, Claude Code, Codex, Cursor, VS Code or any MCP client by signing in and clicking Allow in WordPress, with nothing to copy. Turn each plugin and each write tool on or off, try tools in the Try panel and check the activity log.
+* Added: A Search button in the plugin header (or press Ctrl/Cmd + K) that finds prescriptions (by order, customer or product) and settings from any plugin screen.
 * Improved: Dashboard cards show the previous period's figure and a short note under every number, and say "None in the previous period" instead of a misleading 100% change.
 * Improved: The review queue on the Dashboard shows each customer's avatar.
-* Improved: Updated the DevDiggers framework to 1.3.0. On edit screens the title bar with Save stays visible while you scroll on desktop.
+* Improved: Updated the DevDiggers framework to 1.3.1. On edit screens the title bar with Save stays visible while you scroll on desktop.
 * Fixed: Prescription emails to customers and to the store were not being sent. They are sent again.
 * Fixed: The Awaiting Review card counted orders still waiting for the customer to upload. It now counts only prescriptions waiting on a reviewer.
 * Fixed: Charts and pickers no longer break when a theme or plugin replaces the shared select2 script.
