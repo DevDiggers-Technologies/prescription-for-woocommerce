@@ -5,11 +5,11 @@ Author: DevDiggers
 Author URI: https://devdiggers.com/
 Tags: prescription, prescription upload, pharmacy, online pharmacy, order approval
 Requires at least: 6.9
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 WC requires at least: 9.0
 WC tested up to: 11.1
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -336,6 +336,9 @@ The build configuration is in `webpack.config.js` and `babel.config.js`. Two thi
 
 == Changelog ==
 
+= 1.1.1 =
+* Fixed: With a DevDiggers Pro plugin active, the site could stop with "Class DevDiggers_Notifications not found" or "Call to undefined function ddfw_register_plugin_for_updates()" when this plugin carried a newer DevDiggers framework than the Pro plugin. The Pro plugin's framework now always runs when one is active (DevDiggers framework 1.3.2).
+
 = 1.1.0 =
 * Added: AI assistants (MCP). Ask Claude, ChatGPT, Cursor, VS Code or any MCP client about the prescription queue, prescriptions per order, orders waiting on verification, products that need a prescription and your workflow settings, plus a Triage pending prescriptions prompt.
 * Added: An optional AI tool to approve, reject or ask for more information on a prescription, the same way as the order screen. It stays off until you turn on Allow changes.
@@ -352,6 +355,9 @@ The build configuration is in `webpack.config.js` and `babel.config.js`. Two thi
 * Initial free release.
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+Fixes a fatal error on sites that also run a DevDiggers Pro plugin. Recommended update.
 
 = 1.1.0 =
 Prescription emails are sent again, plus AI assistants (MCP) and a clearer Dashboard. Recommended update.

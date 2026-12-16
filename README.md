@@ -3,7 +3,7 @@
 Require a prescription upload at WooCommerce checkout, hold the order until a pharmacist approves it, and keep every file private on your server.
 
 - **Author:** [DevDiggers](https://devdiggers.com/)
-- **Version:** 1.1.0
+- **Version:** 1.1.1
 - **License:** GPLv3 or later
 - **Requires:** WordPress 6.9+, WooCommerce 9.0+, PHP 7.4+
 - **Compatible with:** HPOS, WooCommerce Cart and Checkout blocks
@@ -77,6 +77,10 @@ MCP abilities live in `includes/integrations/mcp-integration.php` under the `pre
 - [Contact DevDiggers](https://devdiggers.com/contact/)
 
 ## Changelog
+
+### 1.1.1
+
+- Fixed: With a DevDiggers Pro plugin active, the site could stop with "Class DevDiggers_Notifications not found" or "Call to undefined function ddfw_register_plugin_for_updates()" when this plugin carried a newer DevDiggers framework than the Pro plugin. The Pro plugin's framework now always runs when one is active (DevDiggers framework 1.3.2).
 
 ### 1.1.0
 - Added: AI assistants (MCP). Ask Claude, ChatGPT, Cursor, VS Code or any MCP client about the prescription queue, prescriptions per order, orders waiting on verification, products that need a prescription and your workflow settings, plus a Triage pending prescriptions prompt.
